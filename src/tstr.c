@@ -533,7 +533,7 @@ TSTR_FUN_ATTRIBUTES TSTR_NODISCARD tstr tstr_read_file(const char* path) {
 
 	FILE* file = fopen(path, "rb");
 	if(!file) {
-		return str;
+		return tstr_null();
 	}
 
 	fseek(file, 0, SEEK_END);
@@ -543,12 +543,12 @@ TSTR_FUN_ATTRIBUTES TSTR_NODISCARD tstr tstr_read_file(const char* path) {
 	// Pedantic check.
 	if(length <= 0 || (sizeof(long) > sizeof(size_t) && (size_t)length > (size_t)-1)) {
 		fclose(file);
-		return str;
+		return tstr_null();
 	}
 
 	if(tstr_reserve(&str, (size_t)length) != TStrResultOk) {
 		fclose(file);
-		return str;
+		return tstr_null();
 	}
 
 	char* buf = tstr_data(&str);
