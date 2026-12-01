@@ -1406,10 +1406,13 @@ TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_split_next(tstr_split_iter* iter,
 
 	size_t found_at = remaining;
 
-	for(size_t i = 0; i <= remaining - iter->delim.len; i++) {
-		if(memcmp(start + i, iter->delim.data, iter->delim.len) == 0) {
-			found_at = i;
-			break;
+	if(remaining >= iter->delim.len) {
+
+		for(size_t i = 0; i <= remaining - iter->delim.len; i++) {
+			if(memcmp(start + i, iter->delim.data, iter->delim.len) == 0) {
+				found_at = i;
+				break;
+			}
 		}
 	}
 
