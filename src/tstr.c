@@ -541,9 +541,14 @@ TSTR_FUN_ATTRIBUTES TSTR_NODISCARD tstr tstr_read_file(const char* path) {
 	fseek(file, 0, SEEK_SET);
 
 	// Pedantic check.
-	if(length <= 0 || (sizeof(long) > sizeof(size_t) && (size_t)length > (size_t)-1)) {
+	if(length < 0 || (sizeof(long) > sizeof(size_t) && (size_t)length > (size_t)-1)) {
 		fclose(file);
 		return tstr_null();
+	}
+
+	if(length == 0) {
+		fclose(file);
+		return tstr_from("");
 	}
 
 	if(tstr_reserve(&str, (size_t)length) != TStrResultOk) {
