@@ -647,7 +647,7 @@ TSTR_FUN_ATTRIBUTES TSTR_NODISCARD char tstr_pop_char(tstr* str) {
 		str->short_str.len--;
 #else
 		// unreachable it has to be long!
-		return TStrResultErr;
+		return '\0';
 #endif
 	}
 
