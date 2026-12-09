@@ -1452,3 +1452,26 @@ TSTR_FUN_ATTRIBUTES TSTR_NODISCARD tstr_split_result tstr_split(tstr_view src, c
 
 	return (tstr_split_result){ .ok = false, .first = TSTR_EMPTY_VIEW, .second = TSTR_EMPTY_VIEW };
 }
+
+TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_view_contains(tstr_view hay, tstr_view needle, size_t* pos) {
+
+	if(needle.len > hay.len) {
+		return false;
+	}
+
+	const size_t max_length = hay.len - needle.len;
+
+	for(size_t i = 0; i < max_length; ++i) {
+
+		tstr_view hay_part = (tstr_view){.data = hay.data + i, .len = needle.len};
+
+		if(tstr_view_eq_view(hay_part, needle)) {
+			if(pos != NULL) {
+				*pos = i;
+			}
+			return true;
+		}
+	}
+
+	return false;
+}

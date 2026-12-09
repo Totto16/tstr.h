@@ -567,6 +567,9 @@ TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_view_starts_with(tstr_view view, co
 // Checks if view ends with suffix.
 TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_view_ends_with(tstr_view view, const char* suffix);
 
+// Checks if view ends with suffix.
+TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_view_contains(tstr_view hay, tstr_view needle, size_t* pos);
+
 // Wrapper for checking if an owning tstr starts with prefix.
 TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_starts_with(const tstr* str, const char* prefix);
 
