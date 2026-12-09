@@ -589,6 +589,11 @@ TSTR_FUN_ATTRIBUTES TSTR_NODISCARD tstr_view tstr_view_trim(tstr_view view);
 // Returns true if successful, false if empty or invalid chars found.
 TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_view_to_int(tstr_view view, int* out);
 
+
+TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_view_to_int64_t(tstr_view view, int64_t* out);
+
+TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_view_to_uint64_t(tstr_view view, uint64_t* out);
+
 // Initializes an iterator for splitting a string.
 TSTR_FUN_ATTRIBUTES TSTR_NODISCARD tstr_split_iter tstr_split_init(tstr_view src,
                                                                    const char* delim);

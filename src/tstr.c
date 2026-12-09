@@ -1391,6 +1391,66 @@ TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_view_to_int(tstr_view view, int* ou
 	return true;
 }
 
+TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_view_to_int64_t(tstr_view view, int64_t* out) {
+	if(view.len == 0) {
+		return false;
+	}
+
+	int64_t sign = 1;
+	size_t i = 0;
+
+	if(view.data[0] == '-') {
+		sign = -1;
+		i++;
+	} else if(view.data[0] == '+') {
+		i++;
+	}
+
+	if(i == view.len) {
+		return false;
+	}
+
+	// TODO(Totto): detect overflow and report it, also in the _int version upstream
+	int64_t result = 0;
+	for(; i < view.len; i++) {
+		if(view.data[i] < '0' || view.data[i] > '9') {
+			return false;
+		}
+		result = (result * 10) + (view.data[i] - '0'); // NOLINT(readability-magic-numbers)
+	}
+
+	*out = result * sign;
+	return true;
+}
+
+TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_view_to_uint64_t(tstr_view view, uint64_t* out) {
+	if(view.len == 0) {
+		return false;
+	}
+
+	size_t i = 0;
+
+	if(view.data[0] == '+') {
+		i++;
+	}
+
+	if(i == view.len) {
+		return false;
+	}
+
+	// TODO(Totto): detect overflow and report it, also in the _int version upstream
+	uint64_t result = 0;
+	for(; i < view.len; i++) {
+		if(view.data[i] < '0' || view.data[i] > '9') {
+			return false;
+		}
+		result = (result * 10) + (view.data[i] - '0'); // NOLINT(readability-magic-numbers)
+	}
+
+	*out = result;
+	return true;
+}
+
 // Initializes an iterator for splitting a string.
 TSTR_FUN_ATTRIBUTES TSTR_NODISCARD tstr_split_iter tstr_split_init(tstr_view src,
                                                                    const char* delim) {
@@ -1453,7 +1513,8 @@ TSTR_FUN_ATTRIBUTES TSTR_NODISCARD tstr_split_result tstr_split(tstr_view src, c
 	return (tstr_split_result){ .ok = false, .first = TSTR_EMPTY_VIEW, .second = TSTR_EMPTY_VIEW };
 }
 
-TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_view_contains(tstr_view hay, tstr_view needle, size_t* pos) {
+TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_view_contains(tstr_view hay, tstr_view needle,
+                                                           size_t* pos) {
 
 	if(needle.len > hay.len) {
 		return false;
@@ -1463,7 +1524,7 @@ TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_view_contains(tstr_view hay, tstr_v
 
 	for(size_t i = 0; i < max_length; ++i) {
 
-		tstr_view hay_part = (tstr_view){.data = hay.data + i, .len = needle.len};
+		tstr_view hay_part = (tstr_view){ .data = hay.data + i, .len = needle.len };
 
 		if(tstr_view_eq_view(hay_part, needle)) {
 			if(pos != NULL) {
