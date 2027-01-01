@@ -182,7 +182,9 @@ TSTR_FUN_ATTRIBUTES void tstr_clear(tstr* const str) {
 #endif
 		case tstr_type_enum_long: {
 			str->long_str.len = 0;
-			str->long_str.ptr[0] = '\0';
+			if(str->long_str.cap > 0) {
+				str->long_str.ptr[0] = '\0';
+			}
 			break;
 		}
 		case tstr_type_enum_static: {
@@ -332,7 +334,7 @@ TSTR_FUN_ATTRIBUTES void tstr_shrink_to_fit(tstr* const str) {
 		memcpy(temp, str->long_str.ptr, str->long_str.len);
 		temp[str->long_str.len] = '\0';
 
-		uint8_t old_len = (uint8_t)str->long_str.len;
+		const uint8_t old_len = (uint8_t)str->long_str.len;
 		T_STR_FREE(str->long_str.ptr);
 
 		str->type.inner = tstr_type_enum_sso;
@@ -463,7 +465,7 @@ TSTR_FUN_ATTRIBUTES TSTR_NODISCARD tstr tstr_own(char* ptr, size_t len, size_t c
 #endif
 
 #ifndef TSTR_DONT_USE_SHORT_STRINGS
-	if(cap <= TSTR_SSO_CAP) {
+	if(len < TSTR_SSO_CAP) {
 		memcpy(str.short_str.buf, ptr, len);
 		str.short_str.buf[len] = '\0';
 		str.short_str.len = (uint8_t)len;
@@ -539,7 +541,7 @@ TSTR_FUN_ATTRIBUTES TSTR_NODISCARD tstr tstr_read_file(const char* path) {
 	}
 
 	fseek(file, 0, SEEK_END);
-	long length = ftell(file);
+	const long length = ftell(file);
 	fseek(file, 0, SEEK_SET);
 
 	// Pedantic check.
@@ -580,7 +582,8 @@ TSTR_FUN_ATTRIBUTES TSTR_NODISCARD tstr tstr_read_file(const char* path) {
 TSTR_NODISCARD static inline size_t tstr_get_cap(const tstr* const str) {
 	switch(str->type.inner) {
 #ifndef TSTR_DONT_USE_SHORT_STRINGS
-		case tstr_type_enum_sso: return TSTR_SSO_CAP;
+		TSTR_STATIC_ASSERT(TSTR_SSO_CAP > 0, "cap has to be greater then 0");
+		case tstr_type_enum_sso: return TSTR_SSO_CAP - 1;
 #endif
 		case tstr_type_enum_long: return str->long_str.cap;
 		case tstr_type_enum_static: return str->static_str.len;

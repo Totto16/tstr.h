@@ -123,9 +123,12 @@ extern "C" {
 #ifndef TSTR_DONT_USE_SHORT_STRINGS
 
     // SSO Capacity -> 23 bytes available.
-    // Max string length = 23 chars (if using the last byte for length/flag trick)
-    // OR 22 chars + null terminator. We stick to 23 bytes total storage.
+    // Max string length = 22 chars + null terminator. We stick to 23 bytes total storage.
 	#define TSTR_SSO_CAP 23
+
+// TODO(Totto): tests this as this is error prone
+// TODO(Totto): also make sure that capacity means the same everywhere is it raw string length or
+// with 0 terminator?
 #endif
 
 #define TSTR_UTF8_INVALID 0xFFFD
@@ -379,10 +382,8 @@ extern "C" {
 
 		#define TSTR_LIT_CONST(str) \
 			{ \
-				.type = { .inner = tstr_type_enum_static }, .static_str = { \
-					.ptr = (str), \
-					.len = TSTR_SIZE_OF_STR_LIT(str) \
-				} \
+				.type = { .inner = tstr_type_enum_static }, \
+				.static_str = { .ptr = (str), .len = TSTR_SIZE_OF_STR_LIT(str) } \
 			}
 
 		#define TSTR_VIEW_LIT_CONST(str) { .data = (str), .len = TSTR_SIZE_OF_STR_LIT(str) }
@@ -568,7 +569,8 @@ TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_view_starts_with(tstr_view view, co
 TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_view_ends_with(tstr_view view, const char* suffix);
 
 // Checks if view ends with suffix.
-TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_view_contains(tstr_view hay, tstr_view needle, size_t* pos);
+TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_view_contains(tstr_view hay, tstr_view needle,
+                                                           size_t* pos);
 
 // Wrapper for checking if an owning tstr starts with prefix.
 TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_starts_with(const tstr* str, const char* prefix);
@@ -588,7 +590,6 @@ TSTR_FUN_ATTRIBUTES TSTR_NODISCARD tstr_view tstr_view_trim(tstr_view view);
 // Converts a view to an integer (simple atoi replacement).
 // Returns true if successful, false if empty or invalid chars found.
 TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_view_to_int(tstr_view view, int* out);
-
 
 TSTR_FUN_ATTRIBUTES TSTR_NODISCARD bool tstr_view_to_int64_t(tstr_view view, int64_t* out);
 
