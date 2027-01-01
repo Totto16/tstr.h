@@ -157,12 +157,14 @@ TSTR_FUN_ATTRIBUTES TSTR_NODISCARD tstr_static tstr_static_null(void) {
 TSTR_FUN_ATTRIBUTES void tstr_free(tstr* const str) {
 #ifndef TSTR_DONT_USE_SHORT_STRINGS
 	if(str->type.inner == tstr_type_enum_sso) {
-		*str = tstr_init();
+		*str = tstr_null();
 		return;
 	}
 #endif
 
-	if(str->type.inner == tstr_type_enum_long) T_STR_FREE(str->long_str.ptr);
+	if(str->type.inner == tstr_type_enum_long) {
+		T_STR_FREE(str->long_str.ptr);
+	}
 	*str = tstr_null();
 }
 
@@ -1243,7 +1245,7 @@ TSTR_FUN_ATTRIBUTES TSTR_NODISCARD tstr_view tstr_view_find(tstr_view view, cons
 	for(size_t i = 0; i <= view.len - needle_len; i++) {
 		if(memcmp(view.data + i, needle, needle_len) == 0) {
 			return (tstr_view){ .data = view.data + i + needle_len,
-				                .len = view.len - i - needle_len };
+			                    .len = view.len - i - needle_len };
 		}
 	}
 
@@ -1504,7 +1506,7 @@ TSTR_FUN_ATTRIBUTES TSTR_NODISCARD tstr_split_result tstr_split(tstr_view src, c
 		if(memcmp(src.data + i, delim, delim_len) == 0) {
 			const tstr_view first = { .data = src.data, .len = i };
 			const tstr_view second = { .data = src.data + i + delim_len,
-				                       .len = src.len - i - delim_len };
+			                           .len = src.len - i - delim_len };
 
 			return (tstr_split_result){ .ok = true, .first = first, .second = second };
 		}
